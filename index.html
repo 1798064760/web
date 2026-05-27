@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>给老婆的小相册 | Love Gallery & AI Chat</title>
+  <meta name="description" content="一个展示我们照片轮播、温柔留言和 AI 对话体验的单页面网页。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f5f0;
+      --bg-2: #efe8df;
+      --text: #24211f;
+      --muted: #77716a;
+      --soft: #fffaf4;
+      --card: rgba(255, 255, 255, 0.78);
+      --card-solid: #ffffff;
+      --line: rgba(74, 62, 52, 0.12);
+      --accent: #c9874a;
+      --accent-2: #9d6540;
+      --dark: #22201f;
+      --ai-bubble: #f1ece5;
+      --shadow: 0 24px 80px rgba(82, 63, 45, 0.14);
+      --shadow-strong: 0 30px 90px rgba(58, 44, 32, 0.22);
+      --radius-xl: 32px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --container: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(201, 135, 74, 0.22), transparent 26rem),
+        radial-gradient(circle at 86% 18%, rgba(157, 101, 64, 0.12), transparent 28rem),
+        linear-gradient(135deg, var(--bg), #fbfaf7 46%, var(--bg-2));
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(36, 33, 31, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(36, 33, 31, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent 70%);
+      z-index: -2;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .page-shell {
+      width: min(var(--container), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 16px;
+      z-index: 50;
+      width: min(var(--container), calc(100% - 40px));
+      margin: 16px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 244, 0.72);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 12px 36px rgba(71, 52, 36, 0.08);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--dark), var(--accent));
+      box-shadow: 0 10px 24px rgba(157, 101, 64, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a {
+      padding: 9px 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 999px;
+      transition: 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: rgba(201, 135, 74, 0.12);
+    }
+
+    .hero {
+      min-height: calc(100vh - 92px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.03fr) minmax(320px, 0.97fr);
+      align-items: center;
+      gap: 56px;
+      padding: 84px 0 72px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+      padding: 8px 13px;
+      color: var(--accent-2);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(201, 135, 74, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(201, 135, 74, 0.15);
+    }
+
+    h1,
+    h2,
+    .gallery-caption-title {
+      font-family: "Noto Serif SC", serif;
+    }
+
+    h1 {
+      max-width: 760px;
+      font-size: clamp(3.2rem, 8vw, 6.8rem);
+      line-height: 0.98;
+      letter-spacing: -0.08em;
+    }
+
+    .hero h1 span {
+      color: var(--accent-2);
+    }
+
+    .hero-text {
+      margin-top: 24px;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.8vw, 1.18rem);
+      line-height: 1.9;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 20px;
+      font-weight: 800;
+      border-radius: 999px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: var(--dark);
+      box-shadow: 0 16px 32px rgba(34, 32, 31, 0.18);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .hero-card {
+      position: relative;
+      min-height: 520px;
+      border: 1px solid var(--line);
+      border-radius: 40px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.82), rgba(255,250,244,0.5));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 30px;
+      pointer-events: none;
+    }
+
+    .floating-photo {
+      position: absolute;
+      overflow: hidden;
+      border: 8px solid rgba(255, 255, 255, 0.88);
+      border-radius: 30px;
+      box-shadow: var(--shadow-strong);
+      background: var(--soft);
+    }
+
+    .floating-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-a {
+      width: 68%;
+      height: 58%;
+      top: 42px;
+      left: 40px;
+      transform: rotate(-3deg);
+    }
+
+    .photo-b {
+      width: 48%;
+      height: 42%;
+      right: 34px;
+      bottom: 46px;
+      transform: rotate(4deg);
+    }
+
+    .mini-chat {
+      position: absolute;
+      left: 34px;
+      bottom: 34px;
+      width: min(310px, calc(100% - 68px));
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 46px rgba(55, 42, 31, 0.12);
+    }
+
+    .mini-chat strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.92rem;
+    }
+
+    .mini-chat p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    section {
+      padding: 86px 0;
+    }
+
+    .section-heading {
+      max-width: 720px;
+      margin: 0 auto 34px;
+      text-align: center;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(2rem, 4vw, 3.8rem);
+      line-height: 1.1;
+      letter-spacing: -0.06em;
+    }
+
+    .section-heading p {
+      margin-top: 14px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .gallery-card {
+      position: relative;
+      height: min(62vw, 570px);
+      min-height: 390px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: var(--radius-xl);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.04) translateX(18px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1) translateX(0);
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-card::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 46%;
+      background: linear-gradient(to top, rgba(18, 16, 14, 0.62), transparent);
+      pointer-events: none;
+    }
+
+    .gallery-caption {
+      position: absolute;
+      left: clamp(20px, 4vw, 44px);
+      right: 120px;
+      bottom: clamp(24px, 4vw, 42px);
+      z-index: 3;
+      color: #fff;
+    }
+
+    .gallery-caption-title {
+      margin-bottom: 8px;
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      letter-spacing: -0.04em;
+    }
+
+    .gallery-caption p {
+      max-width: 560px;
+      color: rgba(255,255,255,0.8);
+      line-height: 1.7;
+    }
+
+    .gallery-controls {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .arrow {
+      position: absolute;
+      top: 50%;
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      font-size: 1.55rem;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+      pointer-events: auto;
+      transform: translateY(-50%);
+      transition: 0.2s ease;
+    }
+
+    .arrow:hover {
+      background: #fff;
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .arrow.prev {
+      left: 18px;
+    }
+
+    .arrow.next {
+      right: 18px;
+    }
+
+    .dots {
+      position: absolute;
+      right: 36px;
+      bottom: 40px;
+      z-index: 5;
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.52);
+      transition: 0.25s ease;
+    }
+
+    .dot.active {
+      width: 28px;
+      background: #fff;
+    }
+
+    .about-card {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 34px;
+      align-items: stretch;
+      padding: clamp(24px, 5vw, 42px);
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      border-radius: var(--radius-xl);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .about-stat {
+      padding: 28px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, var(--dark), #6c482f);
+      color: #fff;
+    }
+
+    .about-stat .number {
+      display: block;
+      margin-bottom: 16px;
+      font-size: clamp(3.2rem, 8vw, 6rem);
+      font-weight: 800;
+      letter-spacing: -0.08em;
+    }
+
+    .about-stat p {
+      color: rgba(255,255,255,0.76);
+      line-height: 1.8;
+    }
+
+    .about-text h2 {
+      margin-bottom: 18px;
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      letter-spacing: -0.05em;
+    }
+
+    .about-text p {
+      color: var(--muted);
+      line-height: 2;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .tag {
+      padding: 9px 13px;
+      color: var(--accent-2);
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid rgba(201, 135, 74, 0.2);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.48);
+    }
+
+    .chat-card {
+      overflow: hidden;
+      max-width: 920px;
+      height: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .assistant-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--dark), var(--accent));
+    }
+
+    .avatar::after {
+      content: "";
+      position: absolute;
+      right: 1px;
+      bottom: 2px;
+      width: 11px;
+      height: 11px;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      background: #43c477;
+    }
+
+    .assistant-info h3 {
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    .assistant-info span {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .clear-btn {
+      padding: 9px 12px;
+      color: var(--muted);
+      font-weight: 700;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.58);
+      transition: 0.2s ease;
+    }
+
+    .clear-btn:hover {
+      color: var(--text);
+      background: #fff;
+    }
+
+    .messages {
+      overflow-y: auto;
+      padding: 24px;
+      scroll-behavior: smooth;
+    }
+
+    .messages::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .messages::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: rgba(36, 33, 31, 0.16);
+    }
+
+    .message-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      animation: rise 0.28s ease both;
+    }
+
+    .message-row.user {
+      justify-content: flex-end;
+    }
+
+    .message-row.ai {
+      justify-content: flex-start;
+    }
+
+    .message-avatar {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--dark), var(--accent));
+    }
+
+    .bubble {
+      max-width: min(72%, 620px);
+      padding: 13px 16px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border-radius: 20px;
+      box-shadow: 0 10px 24px rgba(80, 58, 40, 0.06);
+    }
+
+    .message-row.ai .bubble {
+      color: var(--text);
+      border-top-left-radius: 8px;
+      background: var(--ai-bubble);
+    }
+
+    .message-row.user .bubble {
+      color: #fff;
+      border-bottom-right-radius: 8px;
+      background: var(--dark);
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 8px 0 18px 42px;
+    }
+
+    .suggestion {
+      padding: 9px 12px;
+      color: var(--accent-2);
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid rgba(201, 135, 74, 0.2);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.64);
+      transition: 0.2s ease;
+    }
+
+    .suggestion:hover {
+      background: #fff;
+      transform: translateY(-2px);
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+      min-width: 52px;
+    }
+
+    .typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: blink 1s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .typing span:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    .chat-input-wrap {
+      padding: 16px;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 250, 244, 0.72);
+    }
+
+    .chat-input-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+      padding: 9px 9px 9px 16px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.82);
+      transition: 0.2s ease;
+    }
+
+    .chat-input-box:focus-within {
+      border-color: rgba(201, 135, 74, 0.55);
+      box-shadow: 0 0 0 5px rgba(201, 135, 74, 0.1);
+    }
+
+    #chatInput {
+      width: 100%;
+      max-height: 132px;
+      min-height: 42px;
+      resize: none;
+      outline: 0;
+      border: 0;
+      color: var(--text);
+      line-height: 1.6;
+      background: transparent;
+      padding: 8px 0;
+    }
+
+    #chatInput::placeholder {
+      color: #a59b91;
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 1.2rem;
+      border-radius: 16px;
+      background: var(--dark);
+      transition: 0.2s ease;
+    }
+
+    .send-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.32;
+    }
+
+    .send-btn:not(:disabled):hover {
+      transform: translateY(-2px);
+      background: var(--accent-2);
+    }
+
+    .input-hint {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .social-footer {
+      padding: 70px 0 44px;
+      text-align: center;
+    }
+
+    .social-footer h2 {
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      letter-spacing: -0.05em;
+    }
+
+    .social-footer p {
+      margin-top: 12px;
+      color: var(--muted);
+    }
+
+    .social-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 28px 0 30px;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 16px;
+      font-weight: 800;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.58);
+      transition: 0.2s ease;
+    }
+
+    .social-link svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .social-link:hover {
+      transform: translateY(-3px);
+      background: #fff;
+      box-shadow: 0 14px 28px rgba(76, 57, 40, 0.1);
+    }
+
+    .social-link.wechat { color: #07C160; }
+    .social-link.wechat:hover { background: #07C160; color: #fff; border-color: #07C160; }
+    .social-link.xiaohongshu { color: #FE2D4B; }
+    .social-link.xiaohongshu:hover { background: #FE2D4B; color: #fff; border-color: #FE2D4B; }
+    .social-link.bilibili { color: #00A1D6; }
+    .social-link.bilibili:hover { background: #00A1D6; color: #fff; border-color: #00A1D6; }
+
+    .copyright {
+      color: #9b9289;
+      font-size: 0.9rem;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes blink {
+      0%, 80%, 100% {
+        opacity: 0.25;
+        transform: translateY(0);
+      }
+      40% {
+        opacity: 1;
+        transform: translateY(-3px);
+      }
+    }
+
+    @media (max-width: 920px) {
+      .hero,
+      .about-card {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 58px;
+      }
+
+      .hero-card {
+        min-height: 460px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page-shell,
+      .navbar {
+        width: min(100% - 28px, var(--container));
+      }
+
+      .navbar {
+        align-items: flex-start;
+        border-radius: 26px;
+        flex-direction: column;
+      }
+
+      .nav-links {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .nav-links a {
+        white-space: nowrap;
+      }
+
+      h1 {
+        font-size: clamp(3rem, 16vw, 5rem);
+      }
+
+      section {
+        padding: 62px 0;
+      }
+
+      .hero-card {
+        min-height: 390px;
+        border-radius: 30px;
+      }
+
+      .photo-a {
+        width: 78%;
+        height: 54%;
+        left: 24px;
+      }
+
+      .photo-b {
+        width: 54%;
+        height: 38%;
+        right: 22px;
+      }
+
+      .mini-chat {
+        left: 20px;
+        bottom: 22px;
+      }
+
+      .gallery-card {
+        min-height: 430px;
+        height: 72vh;
+        border-radius: 26px;
+      }
+
+      .gallery-caption {
+        right: 24px;
+        bottom: 70px;
+      }
+
+      .dots {
+        left: 24px;
+        right: auto;
+        bottom: 30px;
+      }
+
+      .arrow {
+        width: 42px;
+        height: 42px;
+      }
+
+      .chat-card {
+        height: 700px;
+        border-radius: 26px;
+      }
+
+      .chat-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .bubble {
+        max-width: 84%;
+      }
+
+      .suggestions {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar" aria-label="页面导航">
+    <a class="brand" href="#top" aria-label="返回顶部">
+      <span class="brand-mark">L</span>
+      <span>Our Little Space</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#gallery">相册</a>
+      <a href="#about">关于我们</a>
+      <a href="#chat">留言助手</a>
+      <a href="#social">纪念链接</a>
+    </nav>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow">For My Wife · A Quiet Little Album</div>
+        <h1 id="hero-title">把平常日子<span>慢慢收藏</span></h1>
+        <p class="hero-text">
+          这是一个给老婆的小网页。没有太夸张的话，只想把我们一起经过的画面、一些温柔的瞬间，安安静静地放在这里。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#gallery">看看我们的照片</a>
+          <a class="btn btn-secondary" href="#chat">留一句话</a>
+        </div>
+      </div>
+
+      <div class="hero-card" aria-hidden="true">
+        <div class="floating-photo photo-a">
+          <img src="imgs/a97b698ae403c78a707d7254f35d6ae8.jpg" alt="我们的照片之一" />
+        </div>
+        <div class="floating-photo photo-b">
+          <img src="imgs/ce422240611ec6bca38bdb809d715797.jpg" alt="我们的照片之二" />
+        </div>
+        <div class="mini-chat">
+          <strong>Love Note Assistant</strong>
+          <p>想回忆某个瞬间，或者写一句不夸张但认真表达的话，可以从这里开始。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" aria-labelledby="gallery-title">
+      <div class="section-heading">
+        <h2 id="gallery-title">Our Gallery</h2>
+      </div>
+
+      <div class="gallery-card" aria-roledescription="carousel" aria-label="照片轮播">
+        <div class="slide active">
+          <img src="imgs/a97b698ae403c78a707d7254f35d6ae8.jpg" alt="我们收藏的照片一" />
+        </div>
+        <div class="slide">
+          <img src="imgs/ce422240611ec6bca38bdb809d715797.jpg" alt="我们收藏的照片二" />
+        </div>
+        <div class="slide">
+          <img src="imgs/f3374ffe92870b1671083b4541c0de69.jpg" alt="我们收藏的照片三" />
+        </div>
+        <div class="slide">
+          <img src="imgs/251bfb0d167e68d2618728b514185db8.jpg" alt="我们收藏的照片四" />
+        </div>
+        <div class="slide">
+          <img src="imgs/2cbde8f110e6116b5060858f031dc0ee.jpg" alt="我们收藏的照片五" />
+        </div>
+        <div class="slide">
+          <img src="imgs/4d8bf69a730f2b30031ad6966ed56ec1.jpg" alt="我们收藏的照片六" style="object-position: 50% 22%;" />
+        </div>
+        <div class="slide">
+          <img src="imgs/873112698e58ec88c11cd7eeaac8ed6f.jpg" alt="我们收藏的照片七" />
+        </div>
+        <div class="slide">
+          <img src="imgs/b553cb646c7bc76d1ae71ddcf2c4c66a.jpg" alt="我们收藏的照片八" style="object-position: 50% 22%;" />
+        </div>
+
+        <div class="gallery-caption">
+          <div class="gallery-caption-title" id="captionTitle">A Quiet Moment</div>
+          <p id="captionText">不是特别隆重的一天，但因为有你，就值得被认真保存。</p>
+        </div>
+
+        <div class="gallery-controls">
+          <button class="arrow prev" type="button" aria-label="上一张照片">‹</button>
+          <button class="arrow next" type="button" aria-label="下一张照片">›</button>
+        </div>
+        <div class="dots" aria-label="照片指示器"></div>
+      </div>
+    </section>
+
+    <section id="about" aria-labelledby="about-title">
+      <div class="about-card">
+        <div class="about-stat">
+          <span class="number">08</span>
+          <p>八张照片，几段普通却珍贵的片刻。以后还可以继续加，把更多一起走过的日子慢慢放进来。</p>
+        </div>
+        <div class="about-text">
+          <h2 id="about-title">关于我们</h2>
+          <p>
+            爱情不一定总要说得很热烈。很多时候，它藏在一起吃过的饭、走过的路、认真听对方说话的瞬间里。这个小网页就像一个安静的角落，替我把这些平常但重要的时刻保存下来，送给我的老婆。
+          </p>
+          <div class="tags" aria-label="我们的小标签">
+            <span class="tag">Us</span>
+            <span class="tag">Daily Moments</span>
+            <span class="tag">Gentle Love</span>
+            <span class="tag">Memory Notes</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="chat" aria-labelledby="chat-title">
+      <div class="section-heading">
+        <h2 id="chat-title">Chat with My AI</h2>
+        <p>接入 DeepSeek 的真实 AI 对话助手，像一个了解我们故事的朋友一样陪在你身边。</p>
+      </div>
+
+      <div class="chat-card" role="region" aria-label="AI 对话区域">
+        <div class="chat-header">
+          <div class="assistant-info">
+            <div class="avatar">AI</div>
+            <div>
+              <h3>Xiaohu AI Assistant</h3>
+              <span>DeepSeek · 在线聊天</span>
+            </div>
+          </div>
+          <button class="clear-btn" type="button" id="clearChat">Clear Chat</button>
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite"></div>
+
+        <form class="chat-input-wrap" id="chatForm">
+          <div class="chat-input-box">
+            <textarea id="chatInput" rows="1" placeholder="给 AI 发送消息..." aria-label="输入消息"></textarea>
+            <button class="send-btn" id="sendBtn" type="submit" aria-label="发送消息" disabled>↑</button>
+          </div>
+          <p class="input-hint">Enter 发送 · Shift + Enter 换行</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer id="social" class="social-footer">
+    <div class="page-shell">
+      <h2>Find me elsewhere</h2>
+      <p>在这些地方可以找到我，欢迎来串门。</p>
+      <div class="social-links" aria-label="社交账号链接">
+        <a class="social-link wechat" href="javascript:void(0)" title="添加微信">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.69 3.46C4.83 4.54 2 7.98 2 12c0 2.91 1.65 5.46 4.09 6.83l-.9 3.04 3.3-1.77c.66.18 1.37.27 2.1.27.28 0 .55-.02.82-.05.52-1.04.81-2.2.81-3.42 0-4.43-3.63-8.04-8.07-8.04-.66 0-1.3.08-1.91.23M8.39 8.5c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1m3.54 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1"/><path d="M17.43 12c-3.31 0-6.01 2.67-6.01 5.94 0 3.27 2.7 5.94 6.01 5.94.55 0 1.09-.07 1.6-.21l2.47 1.32-.68-2.24A5.87 5.87 0 0023 17.94c0-3.27-2.49-5.94-5.57-5.94m-3.13 3.06c.41 0 .74.33.74.74 0 .42-.33.75-.74.75-.42 0-.75-.33-.75-.75 0-.41.33-.74.75-.74m3.84 0c.41 0 .74.33.74.74 0 .42-.33.75-.74.75-.42 0-.75-.33-.75-.75 0-.41.33-.74.75-.74"/></svg>
+          <span>微信</span>
+        </a>
+        <a class="social-link xiaohongshu" href="https://www.xiaohongshu.com/user/profile/placeholder" target="_blank" rel="noreferrer" title="小红书主页">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="2" width="18" height="20" rx="2.5"/><rect x="6" y="5" width="12" height="14" rx="1" fill="#fff"/><line x1="9" y1="9" x2="15" y2="9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="9" y1="12" x2="15" y2="12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="9" y1="15" x2="12" y2="15" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <span>小红书</span>
+        </a>
+        <a class="social-link bilibili" href="https://space.bilibili.com/placeholder" target="_blank" rel="noreferrer" title="B站主页">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="1" y="4" width="22" height="15" rx="2.5"/><polygon points="9.5,9 9.5,15 16,12" fill="#fff"/></svg>
+          <span>Bilibili</span>
+        </a>
+      </div>
+      <p class="copyright">© 2026 Xiaohu. Thanks for visiting my little corner of the internet.</p>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dotsContainer = document.querySelector('.dots');
+    const captionTitle = document.querySelector('#captionTitle');
+    const captionText = document.querySelector('#captionText');
+    const captions = [
+      {
+        title: '夏日光影',
+        text: '在风里遇见一个很安静的下午，把它留在相册里。'
+      },
+      {
+        title: '海边记忆',
+        text: '海浪不断重复，却每一次都带来新的声音。'
+      },
+      {
+        title: '林间漫步',
+        text: '走进森林的时候，阳光会慢慢变得柔软。'
+      },
+      {
+        title: '温柔日常',
+        text: '最普通的日子，因为你在身边而变得特别。'
+      },
+      {
+        title: '一起走过的路',
+        text: '每一步都算数，每一段风景都值得被记住。'
+      },
+      {
+        title: '午后时光',
+        text: '阳光洒在肩头，你笑着说话的样子最好看。'
+      },
+      {
+        title: '星空下的约定',
+        text: '抬头看星星的时候，总觉得未来有无限可能。'
+      },
+      {
+        title: '我们的故事',
+        text: '不是电影情节，却是属于我们独一无二的回忆。'
+      }
+    ];
+    let currentSlide = 0;
+    let slideTimer;
+
+    function renderDots() {
+      dotsContainer.innerHTML = '';
+      slides.forEach((_, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = `dot${index === currentSlide ? ' active' : ''}`;
+        dot.setAttribute('aria-label', `切换到第 ${index + 1} 张照片`);
+        dot.addEventListener('click', () => showSlide(index));
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function showSlide(index) {
+      currentSlide = (index + slides.length) % slides.length;
+      slides.forEach((slide, slideIndex) => {
+        slide.classList.toggle('active', slideIndex === currentSlide);
+      });
+      captionTitle.textContent = captions[currentSlide].title;
+      captionText.textContent = captions[currentSlide].text;
+      renderDots();
+      restartSlideTimer();
+    }
+
+    function nextSlide() {
+      showSlide(currentSlide + 1);
+    }
+
+    function restartSlideTimer() {
+      window.clearInterval(slideTimer);
+      slideTimer = window.setInterval(nextSlide, 5200);
+    }
+
+    document.querySelector('.prev').addEventListener('click', () => showSlide(currentSlide - 1));
+    document.querySelector('.next').addEventListener('click', nextSlide);
+    renderDots();
+    restartSlideTimer();
+
+    const messages = document.querySelector('#messages');
+    const chatForm = document.querySelector('#chatForm');
+    const chatInput = document.querySelector('#chatInput');
+    const sendBtn = document.querySelector('#sendBtn');
+    const clearChat = document.querySelector('#clearChat');
+
+    const suggestions = [
+      '介绍一下你自己',
+      '这些照片在哪里拍的？',
+      '你平时喜欢做什么？',
+      '有哪些社交账号？'
+    ];
+
+    const DEEPSEEK_KEY = 'sk-f7503b61d6154b40bca214e207eb6784';
+    const SYSTEM_PROMPT = { role: 'system', content: '你是小胡的AI助手，温柔体贴，像一个了解他们故事的朋友。这个网站是小胡为老婆做的温馨小相册，展示他们的照片和回忆。你的名字是"小虎AI助手"，说话风格温暖自然。回复时保持简短亲切，用中文回复。' };
+    let conversationHistory = [SYSTEM_PROMPT];
+
+    function scrollMessagesToBottom() {
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function addMessage(role, content) {
+      const row = document.createElement('div');
+      row.className = `message-row ${role}`;
+
+      if (role === 'ai') {
+        const avatar = document.createElement('div');
+        avatar.className = 'message-avatar';
+        avatar.textContent = 'AI';
+        row.appendChild(avatar);
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = content;
+      row.appendChild(bubble);
+      messages.appendChild(row);
+      scrollMessagesToBottom();
+      return row;
+    }
+
+    function addTyping() {
+      const row = document.createElement('div');
+      row.className = 'message-row ai';
+      row.innerHTML = '<div class="message-avatar">AI</div><div class="bubble"><span class="typing"><span></span><span></span><span></span></span></div>';
+      messages.appendChild(row);
+      scrollMessagesToBottom();
+      return row;
+    }
+
+    function addSuggestions() {
+      const wrap = document.createElement('div');
+      wrap.className = 'suggestions';
+      suggestions.forEach((text) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'suggestion';
+        button.textContent = text;
+        button.addEventListener('click', () => sendMessage(text));
+        wrap.appendChild(button);
+      });
+      messages.appendChild(wrap);
+    }
+
+    async function sendMessage(text) {
+      const content = text.trim();
+      if (!content) return;
+      addMessage('user', content);
+      chatInput.value = '';
+      updateInputState();
+      conversationHistory.push({ role: 'user', content });
+
+      const typingRow = addTyping();
+      try {
+        const resp = await fetch('https://api.deepseek.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + DEEPSEEK_KEY,
+          },
+          body: JSON.stringify({
+            model: 'deepseek-v4-pro',
+            messages: conversationHistory,
+            stream: false,
+            reasoning_effort: 'high',
+            thinking: { type: 'enabled' },
+          }),
+        });
+        const data = await resp.json();
+        typingRow.remove();
+        const reply = data.choices?.[0]?.message?.content;
+        if (reply) {
+          conversationHistory.push({ role: 'assistant', content: reply });
+          addMessage('ai', reply);
+        } else {
+          addMessage('ai', '抱歉，出了点问题，请稍后再试。');
+        }
+      } catch {
+        typingRow.remove();
+        addMessage('ai', '网络连接失败，请检查网络后重试。');
+      }
+    }
+
+    function updateInputState() {
+      sendBtn.disabled = chatInput.value.trim().length === 0;
+      chatInput.style.height = 'auto';
+      chatInput.style.height = `${Math.min(chatInput.scrollHeight, 132)}px`;
+    }
+
+    function initializeChat() {
+      messages.innerHTML = '';
+      conversationHistory = [SYSTEM_PROMPT];
+      addMessage('ai', '你好，我是小胡的 AI 助手。你可以问我关于他的照片、兴趣、项目，或者任何想聊的话题。');
+      addSuggestions();
+      scrollMessagesToBottom();
+    }
+
+    chatForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      sendMessage(chatInput.value);
+    });
+
+    chatInput.addEventListener('input', updateInputState);
+    chatInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage(chatInput.value);
+      }
+    });
+
+    clearChat.addEventListener('click', initializeChat);
+    initializeChat();
+  </script>
+</body>
+</html>
